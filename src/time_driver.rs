@@ -2,8 +2,7 @@ use core::cell::{Cell, RefCell};
 use core::sync::atomic::{compiler_fence, AtomicU32, Ordering};
 
 use critical_section::CriticalSection;
-use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
-use embassy_sync::blocking_mutex::Mutex;
+use critical_section::Mutex;
 use embassy_time_driver::{Driver, TICK_HZ};
 use embassy_time_queue_utils::Queue;
 
@@ -81,13 +80,13 @@ impl AlarmState {
 pub(crate) struct MultiFunctionTimerDriver {
     /// Number of 2^15 periods elapsed since boot.
     period: AtomicU32,
-    alarm: Mutex<CriticalSectionRawMutex, AlarmState>,
-    queue: Mutex<CriticalSectionRawMutex, RefCell<Queue>>,
+    alarm: Mutex<AlarmState>,
+    queue: Mutex<RefCell<Queue>>,
 }
 
 embassy_time_driver::time_driver_impl!(static DRIVER: MultiFunctionTimerDriver = MultiFunctionTimerDriver {
     period: AtomicU32::new(0),
-    alarm: Mutex::const_new(CriticalSectionRawMutex::new(), AlarmState::new()),
+    alarm: Mutex::new(AlarmState::new()),
     queue: Mutex::new(RefCell::new(Queue::new()))
 });
 

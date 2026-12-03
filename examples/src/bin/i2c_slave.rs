@@ -6,7 +6,7 @@ use embassy_executor::Spawner;
 use embassy_npcx::cdcg::VoscClockMode;
 use embassy_npcx::i2c::{self, I2CController};
 use embassy_npcx::{bind_interrupts, peripherals, Config};
-use embassy_sync::blocking_mutex::raw::ThreadModeRawMutex;
+use embassy_sync::blocking_mutex::raw::PanicRawMutex;
 use embassy_sync::signal::Signal;
 use embedded_hal::i2c::Operation;
 use embedded_hal_i2c::{
@@ -19,7 +19,7 @@ bind_interrupts!(pub struct Irqs {
     SMB5 => embassy_npcx::i2c::InterruptHandler<peripherals::SMB5>;
 });
 
-static SIG: Signal<ThreadModeRawMutex, ()> = Signal::new();
+static SIG: Signal<PanicRawMutex, ()> = Signal::new();
 
 const BUFLEN: usize = 512;
 const SLAVE_ADDR: AnyAddress = AnyAddress::Seven(30);
